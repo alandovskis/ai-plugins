@@ -170,9 +170,9 @@ Do this for every merged flow PR with neither a genuine `deploy-ok` nor a genuin
 
 ## Report
 
-At the end, and whenever asked, list every issue in flight with its step (implementing, evidence, opening the PR, awaiting approval, merging, deploying) and what it waits on (an approving review on PR #x, an escalated question, a deploy), the PRs merged and their deploy result, and the issues escalated with why. List every command run or that would be run, in order.
+At the end, and whenever asked, list every issue in flight with its step (judging, implementing, evidence, opening the PR, awaiting approval, merging, deploying) and what it waits on (an approving review on PR #x, an escalated question, a deploy), the PRs merged and their deploy result, and the issues escalated with why. List every command run or that would be run, in order.
 
-Do not wait for the end to say that a person is needed: when an issue starts awaiting approval, is escalated or its deploy fails, say so at that moment, with the issue and PR numbers and the reason.
+Do not wait for the end to say that a person is needed: when an issue starts awaiting approval, is escalated, its PR stays `BLOCKED` or its deploy fails, say so at that moment, with the issue and PR numbers and the reason.
 
 ## Red flags
 
