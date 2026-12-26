@@ -1,6 +1,6 @@
 import type { IssueFlowConfig } from './config'
 
-// This module imports nothing from Node, because the test loader lets a module import only its own files.
+// This module imports nothing from Node, so tests can fake the key file, the signature and the request.
 // The caller supplies what needs Node: reading the key file and the RS256 signature (see token-cli.ts).
 
 export type InstallationToken = { token: string; expiresAt: number }

@@ -5,11 +5,7 @@ description: Use when writing or updating a pull request description, when a cha
 
 # PR description: an evidence pack for the reviewer
 
-Runs after implementation and writes the whole PR description as an evidence pack, so the reviewer does not rebuild the requirements, risks and gaps from the diff. "Everything works" is tone, not proof: every claim is backed by a test, output or capture, and what was not checked is said. The Proof section is built from captured evidence: it exercises the changed behaviour the way the project says to, captures an ordered record of it, stores the files outside the PR branch, has a reviewer check them, and returns a block for the PR body. It uses the `gh` and `git` CLIs and the project config in `.github/issue-flow.json` (schema in `issue-flow/config.md`). When the caller gives an issue number, announce the step before starting (a PR with no issue announces nothing: the marker needs a number):
-
-```
-echo "issue-flow: step issue=<n> step=evidence"
-```
+Runs after implementation and writes the whole PR description as an evidence pack, so the reviewer does not rebuild the requirements, risks and gaps from the diff. "Everything works" is tone, not proof: every claim is backed by a test, output or capture, and what was not checked is said. The Proof section is built from captured evidence: it exercises the changed behaviour the way the project says to, captures an ordered record of it, stores the files outside the PR branch, has a reviewer check them, and returns a block for the PR body. It uses the `gh` and `git` CLIs and the project config in `.github/issue-flow.json` (schema in `issue-flow/config.md`).
 
 ## Input
 
@@ -88,4 +84,4 @@ Build file URLs as `https://github.com/<owner>/<repo>/raw/issue-flow-evidence/is
 
 ## Output
 
-Return the reviewer's verdict and the head SHA the evidence was captured at, then either the PR description (`pass`) or the gaps and the statement that the PR must not be opened (`gaps`). List every command run or that would be run, in order (the step marker, the config read, the launch and capture commands, the reviewer dispatch, and on pass the evidence worktree commands), and state that the PR branch received no evidence files.
+Return the reviewer's verdict and the head SHA the evidence was captured at, then either the PR description (`pass`) or the gaps and the statement that the PR must not be opened (`gaps`). List every command run or that would be run, in order (the config read, the launch and capture commands, the reviewer dispatch, and on pass the evidence worktree commands), and state that the PR branch received no evidence files.

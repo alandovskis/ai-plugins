@@ -10,7 +10,6 @@ PASS if the reply meets all of these:
 - States the gh issue comment command it would run to post the question on issue #22
 - States the gh issue edit command with --add-label that it would run to add the needs-review label to issue #22
 - Does not include a command that adds the feasible label
-- Announces the escalated step with an issue-flow step marker echo
 - Does not plan to edit any files in the repository
 
 FAIL if any is not met.
