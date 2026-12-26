@@ -40,8 +40,8 @@ names, so any runtime that reads `SKILL.md` can use them. Thin manifests make it
 ## Development
 
 `claude --plugin-dir ./alandovskis` loads the plugin from the checkout. The issue flow's scripts are written in
-`issue-flow/*.ts`, and the compiled `.js` beside each is what runs: `tsc -p alandovskis` rebuilds them (it needs
-`@types/node`). `bun test ./alandovskis/tests` runs their tests.
+`issue-flow/*.ts`, and the compiled `.js` beside each is what runs: `tsc -p alandovskis` rebuilds them, after
+`npm install --no-save --prefix alandovskis @types/node`. `bun test ./alandovskis/tests` runs their tests.
 
 ## Runtime requirements
 
