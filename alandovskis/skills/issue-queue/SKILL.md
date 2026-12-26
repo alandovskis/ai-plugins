@@ -5,13 +5,7 @@ description: Use when asked to pick, choose or find the next issue to work on, t
 
 # Issue queue: pick the next issue
 
-Two operations, both read-only. They use the project config in `.github/issue-flow.json` (`priority`, `labels`; schema in `issue-flow/config.md`) and the `gh` CLI. Before running them, announce the step:
-
-```
-echo "issue-flow: step issue=none step=picking"
-```
-
-Once an issue is chosen, announce it again with its number (`issue=<n>`).
+Two operations, both read-only. They use the project config in `.github/issue-flow.json` (`priority`, `labels`; schema in `issue-flow/config.md`) and the `gh` CLI.
 
 ## Capacity
 

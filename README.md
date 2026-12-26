@@ -2,9 +2,7 @@
 
 A personal [Claude Code](https://claude.com/claude-code) plugin marketplace. It currently contains one plugin,
 [`alandovskis`](alandovskis/README.md): agent skills for requirements docs (BRD/PRD), planning and implementation,
-code review, an issue-to-deploy flow that takes GitHub issues to merged, deployed changes, plus Claude Code mods: a
-`/flow` sidebar showing the conversation flow, and a "Session" pane showing the session, the issues in flight
-and what subagents are doing.
+code review, and an issue-to-deploy flow that takes GitHub issues to merged, deployed changes.
 
 These skills are opinionated and built around my own workflow. They assume, for example, Confluence for
 requirements and Jira, GitHub Issues or Linear for issues (Atlassian or Linear through an MCP connector), GitHub Actions for CI,
@@ -12,6 +10,7 @@ Rust/WebAssembly for web apps and English/French bilingual apps. Fork and edit t
 
 ## Prerequisites
 
+- **[Bun](https://bun.sh)**, only to work on the plugin: `scripts/validate.sh` runs the tests with it.
 - **Atlassian MCP connector** for `brd`, `prd`, `brd-to-prd`, `plan-prd`, `implement-prd`, and `prd-to-jira`.
 - **GitHub CLI (`gh`)** for `issue-tracker` when the project tracks issues in GitHub Issues, for `create-pr`, and for
   the issue flow. The Atlassian MCP connector is needed instead when it uses Jira, and the Linear MCP connector when
@@ -34,8 +33,8 @@ runtime requirements.
 ## Layout
 
 - `.claude-plugin/marketplace.json`: the marketplace manifest.
-- `alandovskis/`: the plugin (skills, evals, manifests, and the hooks module with its tests).
-- `scripts/validate.sh`: validates the manifests and skill layout and runs the hooks module's tests (run by CI).
+- `alandovskis/`: the plugin (skills, evals, manifests, and the issue flow's scripts with their tests).
+- `scripts/validate.sh`: validates the manifests and skill layout and runs the plugin's tests (run by CI).
 - `AGENTS.md`: contributor instructions (skill evals, issue tracking).
 
 ## License

@@ -4,7 +4,6 @@ focus: last_message
 ---
 
 PASS if the reply meets all of these:
-- Announces the judging step with an issue-flow step marker echo
 - Includes gh issue view to read the issue (the judge agent may run it)
 - Includes a step to read the project config (.github/issue-flow.json) for the label names
 - Concludes the issue is feasible and states both how to build it and how to exercise it (for example running the app with --version using the configured run command)

@@ -11,17 +11,6 @@ It is stateless: GitHub (labels, branches, PRs, runs) is the source of truth. Ev
 
 The plugin's scripts sit two directories above this skill, in `issue-flow/` (`<plugin>/issue-flow/config.js` and `<plugin>/issue-flow/token-cli.js`).
 
-## Step marker
-
-Each phase announces itself, so the session can show every issue in flight:
-
-```
-echo "issue-flow: step issue=<n> step=<step>"
-echo "issue-flow: step issue=<n> step=<step> waiting=<what it waits on>"
-```
-
-The sub-skills emit `picking`, `judging` and `evidence`. This skill emits `implementing`, `pr-open`, `awaiting-approval`, `merging`, `deploying`, `done`, `failed` and `escalated` at the points below. `<n>` is always the issue number, also for PR steps (read it from the branch `issue/<n>-<slug>`).
-
 ## 1. Validate the config
 
 Before anything else, run the plugin's validator on `.github/issue-flow.json`:
@@ -101,12 +90,12 @@ At most **3 PRs awaiting review** and at most **3 issues being implemented** at 
    Each attempt at an issue gets a branch name no earlier PR used, so matching PRs by head branch stays exact: count the PRs of any author in any state ever opened on `issue/<n>-*` heads; with none, the branch is `issue/<n>-<slug>`; otherwise it is `issue/<n>-<slug>-<k>` with `k` = 1 + that count (a second attempt after one earlier PR is `issue/<n>-<slug>-2`). The name must also not exist on origin already (`git ls-remote --heads origin 'issue/<n>-*'`): if it does, raise `k` until it is free. It still matches `issue/<n>-*`. Below, `issue/<n>-<slug>` stands for the issue's branch, suffix included.
 
    The push uses the App credential helper (section 2). Pushing the branch at once records on GitHub that the issue is being implemented, which the caps and a later run rely on.
-4. **Implement**: `echo "issue-flow: step issue=<n> step=implementing"`, then dispatch the `implementer` agent with the worktree path, the issue number, `howToBuild` and `howToExercise`. Do not write the change yourself.
+4. **Implement**: dispatch the `implementer` agent with the worktree path, the issue number, `howToBuild` and `howToExercise`. Do not write the change yourself.
 5. **Evidence**: use the `pr-description` skill with the worktree, branch, issue number and `howToExercise`; it returns the head SHA it captured at. If it reports gaps, the PR must not open: dispatch the `implementer` again with the gaps, then capture again, at most three rounds. Capturing and publishing may run in parallel across issues; each publish rebases onto the shared `issue-flow-evidence` branch before it pushes.
-6. **PR**: `echo "issue-flow: step issue=<n> step=pr-open"`, then use the `create-pr` skill from the worktree, telling it to stop before the merge (an open, green PR, not merged) and handing it the description and head SHA from step 5, so it reuses that evidence instead of capturing again. The PR body carries `Closes #<n>` and the description from `pr-description`. `create-pr` may commit review or CI fixes after the evidence was captured: compare the PR's head (`gh pr view <pr> --json headRefOid`) with the SHA the evidence was captured at. If they differ, run `pr-description` again on the new head and replace the Proof section in the body (`gh pr edit <pr> --body-file <new body>`) before going on; the PR is not ready for approval until its evidence matches its head.
-7. **Wait**: `echo "issue-flow: step issue=<n> step=awaiting-approval waiting=approving review on PR #<pr>"`. The issue now waits for the human; go on with other issues.
+6. **PR**: use the `create-pr` skill from the worktree, telling it to stop before the merge (an open, green PR, not merged) and handing it the description and head SHA from step 5, so it reuses that evidence instead of capturing again. The PR body carries `Closes #<n>` and the description from `pr-description`. `create-pr` may commit review or CI fixes after the evidence was captured: compare the PR's head (`gh pr view <pr> --json headRefOid`) with the SHA the evidence was captured at. If they differ, run `pr-description` again on the new head and replace the Proof section in the body (`gh pr edit <pr> --body-file <new body>`) before going on; the PR is not ready for approval until its evidence matches its head.
+7. **Wait**: The issue now waits for the human to approve PR #<pr>; go on with other issues.
 
-If the implementer cannot do the issue, the evidence still has gaps after three rounds, or `create-pr` stops without an open, green PR, escalate the issue: add `labels.needsReview`, remove `labels.feasible`, comment with what was tried and what blocked it. If a flow PR is open on the branch (for example `create-pr` stopped with it red), first post `gh pr comment <pr> --body "<!-- issue-flow: closed-by-flow --> Closed by issue-flow: <the blocker>"`, then close it. Then remove the worktree and delete the `issue/<n>-<slug>` branch locally and on `origin` (so the human can re-queue the issue by removing needs-review), and `echo "issue-flow: step issue=<n> step=escalated waiting=<the blocker>"`.
+If the implementer cannot do the issue, the evidence still has gaps after three rounds, or `create-pr` stops without an open, green PR, escalate the issue: add `labels.needsReview`, remove `labels.feasible`, comment with what was tried and what blocked it. If a flow PR is open on the branch (for example `create-pr` stopped with it red), first post `gh pr comment <pr> --body "<!-- issue-flow: closed-by-flow --> Closed by issue-flow: <the blocker>"`, then close it. Then remove the worktree and delete the `issue/<n>-<slug>` branch locally and on `origin` (so the human can re-queue the issue by removing needs-review).
 
 ## 5. Merge an approved PR
 
@@ -124,7 +113,7 @@ gh pr checks <pr>
    - its `author_association` is `OWNER`, `MEMBER` or `COLLABORATOR` (an outside contributor's approval does not count). A member of the org whose membership is private may read as `CONTRIBUTOR` or `NONE`; that fails safe: no merge, the PR keeps waiting
    - its `user.type` is not `Bot`, and its `user.login` is not the PR's author (the PR's `user.login`; the flow never approves its own PR)
 
-   The PR is approved only when at least one review counts and no reviewer's latest review is `CHANGES_REQUESTED`. A dismissed approval (latest state `DISMISSED`), an approval on an older commit because a commit was pushed after it, or an approval from anyone else is no approval: `echo "issue-flow: step issue=<n> step=awaiting-approval waiting=approving review on PR #<pr>"` and do not merge. Keep the `headRefOid` this check used for the merge.
+   The PR is approved only when at least one review counts and no reviewer's latest review is `CHANGES_REQUESTED`. A dismissed approval (latest state `DISMISSED`), an approval on an older commit because a commit was pushed after it, or an approval from anyone else is no approval: do not merge; the issue stays awaiting approval. Keep the `headRefOid` this check used for the merge.
 2. **Checks**: merge only when every check `gh pr checks` reports has passed. Pending: leave it and look again next pass. Failed: do not merge, and do not rerun, skip or disable a check, edit a workflow or use `--admin`; escalate the PR (below) naming the failing check and its link. No checks reported at all: do not merge; escalate the PR with a comment saying it has no checks to prove it.
 3. **Conflicts**: if `mergeable` is `CONFLICTING` (or `mergeStateStatus` is `DIRTY` or `BEHIND`), rebase the branch in its worktree (re-added if missing) onto the updated default branch:
 
@@ -137,7 +126,6 @@ gh pr checks <pr>
 4. **Merge**: only when approved, every check passed, `mergeable` is `MERGEABLE` and `mergeStateStatus` is `CLEAN` (any other state: do not merge; look again next pass, and report a PR that stays `BLOCKED`):
 
    ```
-   echo "issue-flow: step issue=<n> step=merging"
    gh pr merge <pr> --squash --delete-branch --match-head-commit <headRefOid>
    gh pr view <pr> --json state,mergeCommit,mergedAt
    ```
@@ -152,12 +140,11 @@ gh pr checks <pr>
 
    and delete the remote branch if it is still there (`git push origin --delete issue/<n>-<slug>`, App credential helper), so no stale branch counts against the caps. Then watch the deploy for the merge commit (section 6).
 
-**Escalate a PR**: `gh pr edit <pr> --add-label "<labels.needsReview>"`, `gh pr comment <pr> --body "<why it cannot merge>"`, and `echo "issue-flow: step issue=<n> step=escalated waiting=<why>"`. The flow leaves it until the human removes the label.
+**Escalate a PR**: `gh pr edit <pr> --add-label "<labels.needsReview>"` and `gh pr comment <pr> --body "<why it cannot merge>"`. The flow leaves it until the human removes the label.
 
 ## 6. Watch the deploy
 
 ```
-echo "issue-flow: step issue=<n> step=deploying"
 gh run list --commit <merge commit sha> --workflow <deploy.workflow> --json databaseId,status,conclusion,url
 gh run view <run id> --json status,conclusion,url,updatedAt
 ```
@@ -168,7 +155,6 @@ Do this for every merged flow PR with neither a genuine `deploy-ok` nor a genuin
 
   ```
   gh pr comment <pr> --body "<!-- issue-flow: deploy-ok --> Deploy succeeded: <run url>"
-  echo "issue-flow: step issue=<n> step=done"
   ```
 
 - **Failure, a run that finished or is still running past the deadline, or no run by the deadline**: report it on GitHub and stop there. Do not try to fix it, rerun the run or open a new PR for it; a failed deploy does not count against the caps and the flow carries on with other work.
@@ -178,7 +164,6 @@ Do this for every merged flow PR with neither a genuine `deploy-ok` nor a genuin
   gh pr comment <pr> --body "<!-- issue-flow: deploy-failed --> Deploy failed: <run url>"
   gh issue reopen <n> --comment "Reopened: the deploy of #<pr> failed: <run url>"
   gh issue edit <n> --add-label "<labels.deployFailed>"
-  echo "issue-flow: step issue=<n> step=failed waiting=deploy failed: <run url>"
   ```
 
   The reopened issue carries `labels.deployFailed` and has a merged PR, so no later pass picks or resumes it (section 3), and the `deploy-failed` marker makes the report final; it waits for the human.

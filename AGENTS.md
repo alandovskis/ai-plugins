@@ -8,7 +8,7 @@
   - `graders/skill-fired.md`: a `tool_used: Skill` check that the skill was invoked.
 - Add or update the evals in the same change as the skill.
 - Run `scripts/validate.sh` before committing; CI runs it too.
-- Run evals with `claude plugin eval alandovskis --runs 1 --no-publish` from the repo root (results go to `evals/results/` in the repo root, which is git-ignored).
+- Run evals with `claude plugin eval ./alandovskis --runs 1 --no-publish` from the repo root (results go to `alandovskis/evals/results/`, which is git-ignored). Keep the `./`: the bare name `alandovskis` tests the installed plugin, not the checkout.
 
 ## Issues
 

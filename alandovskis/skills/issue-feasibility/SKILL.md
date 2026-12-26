@@ -5,11 +5,7 @@ description: Use when asked to judge, triage or check whether a GitHub issue is 
 
 # Issue feasibility: judge one issue
 
-Decides whether one issue can be built and exercised without a person, and records the outcome on the issue. It uses the `gh` CLI and the project config in `.github/issue-flow.json` (schema in `issue-flow/config.md`). Take every label name from the config (`labels.feasible`, `labels.needsReview`, `labels.needsSetup`); never hardcode them. Before judging, announce the step:
-
-```
-echo "issue-flow: step issue=<n> step=judging"
-```
+Decides whether one issue can be built and exercised without a person, and records the outcome on the issue. It uses the `gh` CLI and the project config in `.github/issue-flow.json` (schema in `issue-flow/config.md`). Take every label name from the config (`labels.feasible`, `labels.needsReview`, `labels.needsSetup`); never hardcode them.
 
 ## Steps
 
@@ -28,14 +24,10 @@ gh issue edit <n> --add-label "<label>"
 gh issue comment <n> --body "<question or setup gap>"
 ```
 
-4. For `infeasible` and `needs-setup`, the issue is now with a person. Announce it, then report that the issue is escalated:
-
-```
-echo "issue-flow: step issue=<n> step=escalated waiting=<the question or setup gap>"
-```
+4. For `infeasible` and `needs-setup`, the issue is now with a person. Report that the issue is escalated.
 
 A `needs-setup` verdict affects that issue only. It does not stop the flow: the caller goes on to pick the next issue.
 
 ## Output
 
-Return the verdict, then `howToBuild` and `howToExercise` for a feasible issue, or the question or setup gap that was posted. List every command that was run or would be run, in order (the step markers, the config read, the agent's `gh issue view`, the `gh issue edit` and `gh issue comment`), and state that the judge changed no files.
+Return the verdict, then `howToBuild` and `howToExercise` for a feasible issue, or the question or setup gap that was posted. List every command that was run or would be run, in order (the config read, the agent's `gh issue view`, the `gh issue edit` and `gh issue comment`), and state that the judge changed no files.
