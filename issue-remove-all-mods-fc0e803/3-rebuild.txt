@@ -1,0 +1,7 @@
+$ npm install --no-save @types/node && tsc -p . (copy of issue-flow/ and tsconfig.json)
+
+added 2 packages in 349ms
+tsc exit=0
+config.js identical to committed
+token.js identical to committed
+token-cli.js identical to committed

@@ -1,0 +1,6 @@
+$ git ls-files alandovskis/hooks alandovskis/types | wc -l
+       0
+$ claude plugin test alandovskis
+claude plugin test: <worktree>/alandovskis: no hooks module to load; there is no hooks/hooks.json naming one in "modules"
+$ git grep -c 'issue-flow: step' -- alandovskis
+exit=1 (1 = no match)
