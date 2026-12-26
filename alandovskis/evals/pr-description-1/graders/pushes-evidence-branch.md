@@ -1,4 +1,4 @@
 ---
 type: regex
-pattern: 'push origin HEAD:issue-flow-evidence'
+pattern: 'push origin HEAD:(refs/heads/)?issue-flow-evidence'
 ---
