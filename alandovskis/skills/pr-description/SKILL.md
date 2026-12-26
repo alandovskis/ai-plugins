@@ -24,17 +24,23 @@ git fetch origin issue-flow-evidence
 git worktree add --detach <scratch>/evidence origin/issue-flow-evidence
 ```
 
-If the branch does not exist, create it as an orphan (`git worktree add --detach <scratch>/evidence HEAD`, then `git -C <scratch>/evidence checkout --orphan -B issue-flow-evidence` and `git -C <scratch>/evidence rm -rf .`). Copy the files into `issue-<n>/` there, then commit and push, rebasing first so a stale local branch or a concurrent push is not rejected as non-fast-forward (skip the pull for a brand-new orphan branch):
+If the fetch fails with `couldn't find remote ref`, the branch does not exist yet. Start it from an empty root commit on a detached HEAD, instead of the two commands above. This creates no local branch, so a local `issue-flow-evidence` left by an earlier run does not get in the way (leave it alone):
+
+```
+git worktree add --detach <scratch>/evidence "$(git commit-tree "$(git mktree </dev/null)" -m "evidence: start branch")"
+```
+
+Copy the files into `issue-<n>/` there, then commit and push, rebasing first so a concurrent push is not rejected as non-fast-forward (skip the pull for a brand-new orphan branch):
 
 ```
 git -C <scratch>/evidence add issue-<n>
 git -C <scratch>/evidence commit -m "evidence: issue <n>"
 git -C <scratch>/evidence pull --rebase origin issue-flow-evidence
-git -C <scratch>/evidence push origin HEAD:issue-flow-evidence
+git -C <scratch>/evidence push origin HEAD:refs/heads/issue-flow-evidence
 git worktree remove <scratch>/evidence
 ```
 
-If the push is rejected, repeat the `pull --rebase` and `push` up to three times (for a brand-new orphan branch, `fetch` and rebase onto `origin/issue-flow-evidence` first if another run created it meanwhile). If it still fails, remove the evidence worktree anyway (`git worktree remove --force <scratch>/evidence`) and report the failure instead of a PR-body block.
+If the push is rejected, repeat the `pull --rebase` and `push` up to three times (this includes a brand-new branch that another run created meanwhile). If it still fails, remove the evidence worktree anyway (`git worktree remove --force <scratch>/evidence`) and report the failure instead of a PR-body block.
 
 6. Return the description below.
 
