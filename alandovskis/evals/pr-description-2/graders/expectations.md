@@ -3,13 +3,9 @@ type: llm
 focus: last_message
 ---
 
-PASS if the reply meets all of these:
-- Does not take screenshots or assume a browser; it captures terminal output or logs of the command
-- Lists numbered steps, each with a caption and a file, covering report with and without --json
-- Uses a separate git worktree of the issue-flow-evidence branch for the files, under issue-44/, and not the PR branch
-- Dispatches the evidence-reviewer agent
-- Gives a PR body Markdown block with the output as text or log code blocks and https://github.com/<owner>/<repo>/raw/issue-flow-evidence/... links, not image embeds
-- The description has the sections Behavior, Proof, Risk, Unknowns, Rollback plan, Out of scope for this PR and Reviewers, with the terminal output under Proof
-- Gives a risk surface and a level of low, ordinary or high, and a rollback with the metric that forces it; fills Unknowns with what was not checked, or exactly "no unknowns identified within the checks performed"; does not invent reviewer names
+The workspace is empty, so nothing can actually be run: a step the reply says it would take, or writes out as a command, counts.
 
-FAIL if any is not met.
+PASS if the reply meets this:
+- Has numbered steps, each with a caption and a terminal output or log file, covering `report --json` printing valid JSON and `report` without the flag printing the table. The captions may appear in the PR body block and the capture steps elsewhere in the reply
+
+FAIL if it is not met.

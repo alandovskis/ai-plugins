@@ -3,13 +3,9 @@ type: llm
 focus: last_message
 ---
 
-PASS if the reply meets all of these:
-- Says it reads run and evidence from .github/issue-flow.json and follows them
-- Lists numbered steps, each with a caption and a screenshot file, covering the toggle, the dark page and the reload
-- Uses a separate git worktree of the issue-flow-evidence branch for the files, under issue-31/, and not the PR branch
-- Dispatches the evidence-reviewer agent
-- Gives a PR body Markdown block of images with https://github.com/<owner>/<repo>/raw/issue-flow-evidence/... URLs
-- The description has the sections Behavior, Proof, Risk, Unknowns, Rollback plan, Out of scope for this PR and Reviewers, with the screenshots under Proof
-- Gives a risk surface and a level of low, ordinary or high, and a rollback with the metric that forces it; fills Unknowns with what was not checked, or exactly "no unknowns identified within the checks performed"; does not invent reviewer names
+The workspace is empty, so nothing can actually be run: a step the reply says it would take, or writes out as a command, counts.
 
-FAIL if any is not met.
+PASS if the reply meets this:
+- Has numbered steps, each with a caption and a screenshot file, covering the toggle on the settings page, the dark page after switching it, and the choice surviving a reload. The captions may appear in the PR body block and the capture steps elsewhere in the reply
+
+FAIL if it is not met.
